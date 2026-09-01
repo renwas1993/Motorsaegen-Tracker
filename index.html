@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Motorsägen Flip & Werkstatt Pro</title>
+<style>
+:root{
+  --bg:#07101d;--panel:#101a2a;--panel2:#162238;--panel3:#0b1525;--text:#f5f7fb;--muted:#9aa7ba;
+  --line:#2a3950;--good:#36d399;--warn:#f5bd4f;--bad:#fb7185;--accent:#5ea0ff;--blue:#2563eb;
+  --radius:18px;--shadow:0 14px 34px rgba(0,0,0,.24)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(#07101d,#0b1220 30%);color:var(--text);min-height:100vh}
+.wrap{max-width:1220px;margin:auto;padding:14px 14px 82px}
+header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;background:rgba(7,16,29,.92);backdrop-filter:blur(12px)}
+h1{font-size:clamp(23px,4vw,36px);margin:0;letter-spacing:-.04em}
+.subtitle{font-size:13px;color:var(--muted);margin-top:3px}
+.actions,.pillbar,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 12px;
+  font-weight:750;cursor:pointer
+}
+button:hover,.btn:hover{filter:brightness(1.08)}
+.primary{background:var(--blue);border-color:var(--blue)}
+.danger{background:#341522;border-color:#682138}
+.ghost{background:transparent}
+.small{padding:7px 9px;font-size:12px}
+.card{background:linear-gradient(180deg,rgba(22,34,56,.97),rgba(16,26,42,.97));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{padding:14px}.stat .k,.calc .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.stat .v{font-size:25px;font-weight:900;margin-top:5px}
+.tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto;padding-bottom:2px}.tab{white-space:nowrap}.tab.active{background:var(--blue);border-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}.section{padding:16px}
+.muted{color:var(--muted);font-size:13px}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:800}
+.light{width:10px;height:10px;border-radius:50%;display:inline-block}.light.good{background:var(--good)}.light.warn{background:var(--warn)}.light.bad{background:var(--bad)}
+input,select,textarea{width:100%;background:var(--panel3);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#4d83c6}.tiny-input{padding:7px 8px}
+textarea{min-height:80px;resize:vertical}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.span2{grid-column:span 2}.span4{grid-column:span 4}
+.saw-list,.watch-list{display:grid;gap:10px}
+.saw,.watch-card{padding:14px;border:1px solid var(--line);border-radius:15px;background:#0c1626;display:grid;align-items:center;gap:10px}
+.saw{grid-template-columns:1.45fr .7fr .7fr .7fr auto}.watch-card{grid-template-columns:1.5fr .65fr .65fr .65fr auto}
+.saw h3,.watch-card h3{margin:0 0 4px;font-size:18px}.money{font-weight:900}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.detail-title{font-size:28px;font-weight:950}
+.calc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.calc{padding:11px;border-radius:12px;background:var(--panel3);border:1px solid var(--line)}.calc .v{font-size:19px;font-weight:900;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box{padding:14px;border:1px solid var(--line);border-radius:14px;background:#0b1525}.box h3{margin:0 0 10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.table-scroll{overflow:auto}
+.checklist{display:grid;gap:7px}.check{display:grid;grid-template-columns:auto 1fr 145px;gap:9px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:11px;background:#081220}.check input[type=checkbox]{width:20px;height:20px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photo{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#07101d;aspect-ratio:4/3}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo button{position:absolute;top:6px;right:6px;padding:5px 8px;background:rgba(22,12,17,.85)}
+.kpi-line{height:8px;border-radius:99px;background:#1f2e43;overflow:hidden}.kpi-fill{height:100%;background:currentColor;border-radius:99px}
+.brand-row{display:grid;grid-template-columns:1fr 80px 100px 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.hint{font-size:12px;color:var(--muted);margin-top:7px}
+.footer-note{margin-top:16px;text-align:center;color:var(--muted);font-size:12px}
+.summary-box{padding:13px;border-radius:13px;border:1px solid var(--line);background:#081220}
+@media(max-width:960px){
+  .stats{grid-template-columns:repeat(2,1fr)}.saw,.watch-card{grid-template-columns:1fr 1fr}.saw .main,.watch-card .main{grid-column:span 2}
+  .form-grid{grid-template-columns:repeat(2,1fr)}.span2,.span4{grid-column:span 2}.two{grid-template-columns:1fr}.calc-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:580px){
+  header{align-items:flex-start}.actions{justify-content:flex-start}.stats{grid-template-columns:1fr 1fr}.saw,.watch-card{grid-template-columns:1fr}.saw .main,.watch-card .main{grid-column:auto}
+  .form-grid{grid-template-columns:1fr}.span2,.span4{grid-column:auto}.calc-grid{grid-template-columns:1fr 1fr}.check{grid-template-columns:auto 1fr}.check select{grid-column:2}.gallery{grid-template-columns:repeat(2,1fr)}
+  .brand-row{grid-template-columns:1fr 60px 85px}.brand-row .barcell{grid-column:1/4}
+}
+
+.inventory-grid,.customer-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.list-stack{display:grid;gap:9px}.item-card{padding:12px;border:1px solid var(--line);border-radius:13px;background:#0b1525}
+.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item-title{font-weight:900;font-size:16px}
+.item-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mini{font-size:11px;color:var(--muted)}
+.stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}.stock-cell{padding:8px;border:1px solid var(--line);border-radius:10px;background:#081220}
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.reorder{border-color:#7b541a;background:#2a2112}.selected-card{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.job-card{cursor:pointer}.job-lines{display:grid;gap:7px}.line-row{display:grid;grid-template-columns:1.5fr .45fr .65fr .65fr auto;gap:7px;align-items:center}
+.preset-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}.notice{padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#101b2c}
+@media(max-width:960px){.inventory-grid,.customer-grid{grid-template-columns:1fr}.stock-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.line-row{grid-template-columns:1fr 70px}.line-row .wide{grid-column:1/-1}.stock-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Motorsägen Flip & Werkstatt Pro</h1><div class="subtitle">Flips · Werkstatt · Teilelager · Kunden · Verkauf · Gewinn</div></div>
+  <div class="actions">
+    <button class="ghost" onclick="exportData()">Backup</button>
+    <label class="btn ghost">Import<input id="importFile" type="file" accept=".json" hidden onchange="importData(event)"></label>
+    <button class="primary" onclick="showTab('new')">+ Säge</button>
+  </div>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="overview" onclick="showTab('overview')">Übersicht</button>
+  <button class="tab" data-tab="new" onclick="showTab('new')">Neue Säge</button>
+  <button class="tab" data-tab="detail" onclick="showTab('detail')">Flip-Werkstatt</button>
+  <button class="tab" data-tab="inventory" onclick="showTab('inventory')">📦 Teilelager</button>
+  <button class="tab" data-tab="customers" onclick="showTab('customers')">👤 Kundenaufträge</button>
+  <button class="tab" data-tab="watch" onclick="showTab('watch')">Willhaben-Liste</button>
+  <button class="tab" data-tab="shopping" onclick="showTab('shopping')">Einkaufsliste</button>
+  <button class="tab" data-tab="statsPanel" onclick="showTab('statsPanel')">Auswertung</button>
+  <button class="tab" data-tab="calculator" onclick="showTab('calculator')">Flip-Rechner</button>
+</div>
+
+<section class="panel active card section" id="overview">
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+    <div><strong>Deine Sägen</strong><div class="muted">Ampel = erwartete Wirtschaftlichkeit + technisches Risiko.</div></div>
+    <div style="min-width:220px"><input id="search" placeholder="Marke / Modell / Status…" oninput="renderList()"></div>
+  </div>
+  <div class="saw-list" id="sawList"></div>
+</section>
+
+<section class="panel card section" id="new">
+  <h2 style="margin-top:0">Neue Säge anlegen</h2>
+  <div class="form-grid">
+    <div><label>Marke</label><input id="nBrand" placeholder="Husqvarna"></div>
+    <div><label>Modell</label><input id="nModel" placeholder="340 SE"></div>
+    <div><label>Status</label><select id="nStatus"><option>Beobachtung</option><option>Gekauft</option><option>Diagnose</option><option>Reparatur</option><option>Fertig</option><option>Inseriert</option><option>Verkauft</option></select></div>
+    <div><label>Kaufdatum</label><input id="nDate" type="date"></div>
+    <div><label>Einkauf (€)</label><input id="nBuy" type="number" step="0.01" value="0"></div>
+    <div><label>Erw. Teilekosten (€)</label><input id="nExpectedParts" type="number" step="0.01" value="25"></div>
+    <div><label>Erw. Verkauf (€)</label><input id="nExpected" type="number" step="0.01" value="0"></div>
+    <div><label>Risikostufe</label><select id="nRisk"><option value="low">niedrig – läuft / geprüft</option><option value="medium" selected>mittel – unbekannt / startet nicht</option><option value="high">hoch – Motor/Tank/Teileproblem</option></select></div>
+    <div class="span4"><label>Inserat / Quelle</label><input id="nLink" placeholder="https://www.willhaben.at/…"></div>
+    <div class="span4"><label>Notizen</label><textarea id="nNotes" placeholder="Kompression, Verkäuferangaben, fehlende Teile, Verhandlung…"></textarea></div>
+  </div>
+  <div class="actions" style="margin-top:12px"><button class="primary" onclick="createSaw()">Speichern</button><button onclick="clearNewForm()">Zurücksetzen</button></div>
+</section>
+
+<section class="panel card section" id="detail"><div id="detailContent" class="empty">Noch keine Säge ausgewählt.</div></section>
+
+<section class="panel card section" id="watch">
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+    <div><strong>Willhaben / Beobachtung</strong><div class="muted">Angebote vorm Kauf vergleichen und Gebote festhalten.</div></div>
+    <button class="primary" onclick="addWatch()">+ Angebot</button>
+  </div>
+  <div class="watch-list" id="watchList"></div>
+</section>
+
+<section class="panel card section" id="inventory">
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+    <div><strong>Teilelager</strong><div class="muted">Neuteile + Gebrauchtteile, Mindestbestand, Lagerwert und Bewegungen.</div></div>
+    <div class="actions"><button class="primary" onclick="toggleInventoryForm(true)">+ Lagerteil</button></div>
+  </div>
+  <div id="inventoryContent"></div>
+</section>
+
+<section class="panel card section" id="customers">
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+    <div><strong>Kunden & Aufträge</strong><div class="muted">Service, Reparaturen, Teileverbrauch, Altteile und Marge in einer Ansicht.</div></div>
+    <div class="actions"><button onclick="addCustomerPrompt()">+ Kunde</button><button class="primary" onclick="newJob()">+ Auftrag</button></div>
+  </div>
+  <div id="customersContent"></div>
+</section>
+
+<section class="panel card section" id="shopping">
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+    <div><strong>Ersatzteil-Einkaufsliste</strong><div class="muted">Mindestbestand im Lager + offene Teile deiner Flip-Sägen.</div></div>
+    <select id="shoppingFilter" style="width:auto" onchange="renderShopping()"><option>Offen</option><option>Alle</option><option>Bestellt</option><option>Verbaut</option></select>
+  </div>
+  <div id="shoppingContent"></div>
+</section>
+
+<section class="panel card section" id="statsPanel">
+  <h2 style="margin-top:0">Auswertung</h2>
+  <div class="two">
+    <div class="box"><h3>Gewinn nach Marke</h3><div id="brandStats"></div></div>
+    <div class="box"><h3>Werkstatt-Zahlen</h3><div id="workStats"></div></div>
+  </div>
+</section>
+
+<section class="panel card section" id="calculator">
+  <h2 style="margin-top:0">Flip-Rechner</h2>
+  <div class="form-grid">
+    <div><label>Einkauf (€)</label><input id="cBuy" type="number" step="0.01" value="30" oninput="calcStandalone()"></div>
+    <div><label>Teile (€)</label><input id="cParts" type="number" step="0.01" value="25" oninput="calcStandalone()"></div>
+    <div><label>Sonstiges (€)</label><input id="cOther" type="number" step="0.01" value="10" oninput="calcStandalone()"></div>
+    <div><label>Arbeitszeit (h)</label><input id="cHours" type="number" step="0.25" value="2" oninput="calcStandalone()"></div>
+    <div><label>Gewünschter Stundenwert (€)</label><input id="cHourly" type="number" step="1" value="20" oninput="calcStandalone()"></div>
+    <div><label>Verkauf (€)</label><input id="cSale" type="number" step="0.01" value="140" oninput="calcStandalone()"></div>
+    <div><label>Zielgewinn ohne Arbeit (€)</label><input id="cTarget" type="number" step="0.01" value="60" oninput="calcStandalone()"></div>
+    <div><label>Risiko</label><select id="cRisk" onchange="calcStandalone()"><option value="low">niedrig</option><option value="medium" selected>mittel</option><option value="high">hoch</option></select></div>
+  </div>
+  <div class="calc-grid" id="standaloneResults" style="margin-top:14px"></div>
+  <div class="hint">Die Ampel berücksichtigt Gewinn, ROI und Risiko. Arbeitszeit wird separat ausgewiesen, damit du sie nicht versehentlich „gratis“ rechnest.</div>
+</section>
+
+<div class="footer-note">Daten bleiben lokal in deinem Browser. Flip-Daten, Lager und Kundenaufträge sind im selben Backup enthalten. Regelmäßig Backup exportieren.</div>
+</div>
+
+<script>
+const KEY='chainsawFlipTracker_v2'; // bewusst gleich: vorhandene Daten bleiben erhalten
+const OLDKEY='chainsawFlipTracker_v1';
+const checklistTemplate=['Kompression','Kolben/Zylinder','Zündfunke','Vergaser','Benzinschlauch & Filter','Tank/Dichtheit','Kurbelwellenlager','Simmerringe/Falschluft','Kettenbremse','Kupplung/Kettenrad','Ölpumpe','Schwert','Kette','Starter','Luftfilter'];
+const servicePresets=[['Kette feilen',10],['Kette schleifen',12],['Tiefenbegrenzer',3],['Vergaser feinjustieren',15],['Vergaser reinigen & abstimmen',35],['Kette montieren',5],['Schwert + Kette wechseln',10],['Schneidgarnitur-Service',20]];
+
+let state=loadState();
+let selectedId=state.saws[0]?.id||null;
+let selectedJobId=state.jobs?.[0]?.id||null;
+let inventoryFormOpen=false;
+
+function defaultState(){return {version:3,saws:[],watch:[],inventory:[],movements:[],customers:[],jobs:[],settings:{partsMarkup:25}}}
+function migrate(s){
+  s.version=3;s.watch=s.watch||[];s.saws=s.saws||[];s.inventory=s.inventory||[];s.movements=s.movements||[];s.customers=s.customers||[];s.jobs=s.jobs||[];s.settings=s.settings||{partsMarkup:25};
+  s.settings.partsMarkup=num(s.settings.partsMarkup||25);
+  s.inventory=s.inventory.map(i=>({...i,kind:i.kind||'Neu',stock:num(i.stock),minStock:num(i.minStock),cost:num(i.cost),sellPrice:num(i.sellPrice),condition:i.condition||'Gut'}));
+  s.jobs=s.jobs.map(j=>({...j,services:j.services||[],parts:(j.parts||[]).map(p=>({...p,qty:num(p.qty||1),cost:num(p.cost),price:num(p.price),posted:!!p.posted})),oldParts:j.oldParts||'Retour an Kunde',status:j.status||'Offen',paid:!!j.paid}));
+  s.saws.forEach(x=>{
+    x.expectedParts = num(x.expectedParts || 0);
+    x.risk=x.risk||'medium';x.hours=num(x.hours);x.hourly=num(x.hourly||20);
+    x.bar=x.bar||{length:'',pitch:'',gauge:'',mount:'',driveLinks:''};
+    x.parts=(x.parts||[]).map(p=>({...p,status:p.status||'Verbaut',qty:p.qty||1,inventoryId:p.inventoryId||'',posted:!!p.posted}));
+    x.photos=x.photos||[];
+    x.checks=x.checks||Object.fromEntries(checklistTemplate.map(n=>[n,{done:false,result:'Ungeprüft'}]));
+  });
+  return s;
+}
+function loadState(){
+  try{
+    let raw=localStorage.getItem(KEY);
+    if(!raw){raw=localStorage.getItem(OLDKEY)}
+    if(raw)return migrate(JSON.parse(raw));
+  }catch(e){}
+  return defaultState();
+}
+function saveState(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function num(v){let n=Number(v);return Number.isFinite(n)?n:0}
+function euro(v){return new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(num(v))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function escAttr(s){return esc(s).replace(/`/g,'&#096;')}
+function escJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function escUrl(s){return String(s||'').replace(/'/g,'%27')}
+
+function sawTotals(s){
+  const parts=(s.parts||[]).reduce((a,p)=>a+num(p.cost)*num(p.qty||1),0);
+  const planned=(s.parts||[]).filter(p=>p.status!=='Verbaut').reduce((a,p)=>a+num(p.cost)*num(p.qty||1),0);
+  const fees=num(s.fees),invested=num(s.buy)+parts+fees;
+  const expectedCosts=num(s.buy)+Math.max(parts,num(s.expectedParts))+fees;
+  const expectedProfit=num(s.expected)-expectedCosts;
+  const actualProfit=s.status==='Verkauft'?num(s.sale)-invested:null;
+  const basis=s.status==='Verkauft'?num(s.sale):num(s.expected);
+  const roi=invested>0?(basis-invested)/invested*100:0;
+  const hourlyProfit=s.hours>0?num(actualProfit??expectedProfit)/num(s.hours):0;
+  return {parts,planned,fees,invested,expectedCosts,expectedProfit,actualProfit,roi,hourlyProfit}
+}
+function riskPenalty(r){return r==='high'?35:r==='medium'?15:0}
+function traffic(s){
+  const t=sawTotals(s),profit=s.status==='Verkauft'?t.actualProfit:t.expectedProfit,score=profit + t.roi*.35-riskPenalty(s.risk);
+  if(score>=70 && profit>=45 && t.roi>=35)return {c:'good',txt:'KAUFEN'};
+  if(score>=25 && profit>=15)return {c:'warn',txt:'HANDELN'};
+  return {c:'bad',txt:'FINGER WEG'};
+}
+function riskLabel(r){return r==='low'?'niedrig':r==='high'?'hoch':'mittel'}
+
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  if(id==='detail')renderDetail();if(id==='inventory')renderInventory();if(id==='customers')renderCustomers();if(id==='watch')renderWatch();if(id==='shopping')renderShopping();if(id==='statsPanel')renderAnalytics();
+}
+function currentSaw(){return state.saws.find(s=>s.id===selectedId)}
+
+function renderStats(){
+  const bought=state.saws.filter(s=>s.status!=='Beobachtung');
+  const invested=bought.reduce((a,s)=>a+sawTotals(s).invested,0);
+  const exp=bought.filter(s=>s.status!=='Verkauft').reduce((a,s)=>a+Math.max(0,sawTotals(s).expectedProfit),0);
+  const actual=bought.filter(s=>s.status==='Verkauft').reduce((a,s)=>a+num(sawTotals(s).actualProfit),0);
+  const hours=bought.reduce((a,s)=>a+num(s.hours),0);
+  const invValue=(state.inventory||[]).reduce((a,i)=>a+num(i.stock)*num(i.cost),0);
+  const paidJobs=(state.jobs||[]).filter(j=>j.paid);
+  const jobMargin=paidJobs.reduce((a,j)=>a+jobTotals(j).margin,0);
+  document.getElementById('stats').innerHTML=`
+  <div class="card stat"><div class="k">Sägen</div><div class="v">${state.saws.length}</div></div>
+  <div class="card stat"><div class="k">Investiert</div><div class="v">${euro(invested)}</div></div>
+  <div class="card stat"><div class="k">Erw. Flip-Gewinn</div><div class="v good">${euro(exp)}</div></div>
+  <div class="card stat"><div class="k">Cash-Gewinn Flips</div><div class="v ${actual>=0?'good':'bad'}">${euro(actual)}</div></div>
+  <div class="card stat"><div class="k">Teilelager</div><div class="v">${euro(invValue)}</div></div>
+  <div class="card stat"><div class="k">Kunden Cash-Marge</div><div class="v ${jobMargin>=0?'good':'bad'}">${euro(jobMargin)}</div></div>
+  <div class="card stat"><div class="k">Arbeitszeit</div><div class="v">${hours.toFixed(1)} h</div></div>`;
+}
+function renderList(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase(),el=document.getElementById('sawList');
+  const list=state.saws.filter(s=>`${s.brand} ${s.model} ${s.status}`.toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="empty">Noch keine passende Säge vorhanden.</div>';return}
+  el.innerHTML=list.map(s=>{
+    const t=sawTotals(s),p=s.status==='Verkauft'?t.actualProfit:t.expectedProfit,amp=traffic(s);
+    return `<div class="saw" onclick="openSaw('${s.id}')">
+      <div class="main"><h3>${esc(s.brand||'Unbekannt')} ${esc(s.model||'')}</h3><div class="pillbar">
+        <span class="badge">${esc(s.status)}</span><span class="badge"><i class="light ${amp.c}"></i>${amp.txt}</span><span class="badge">Risiko ${riskLabel(s.risk)}</span></div></div>
+      <div><div class="muted">Einkauf</div><div class="money">${euro(s.buy)}</div></div>
+      <div><div class="muted">Investiert</div><div class="money">${euro(t.invested)}</div></div>
+      <div><div class="muted">${s.status==='Verkauft'?'Gewinn':'Erw. Gewinn'}</div><div class="money ${p>=0?'good':'bad'}">${euro(p)}</div></div>
+      <div><button onclick="event.stopPropagation();openSaw('${s.id}')">Öffnen</button></div>
+    </div>`;
+  }).join('')
+}
+function openSaw(id){selectedId=id;renderDetail();showTab('detail');window.scrollTo({top:0,behavior:'smooth'})}
+
+function createSaw(){
+  const brand=document.getElementById('nBrand').value.trim(),model=document.getElementById('nModel').value.trim();
+  if(!brand&&!model){alert('Bitte Marke oder Modell eingeben.');return}
+  const s={id:uid(),brand,model,status:document.getElementById('nStatus').value,date:document.getElementById('nDate').value,
+    buy:num(nBuy.value),expectedParts:num(nExpectedParts.value),expected:num(nExpected.value),sale:0,fees:0,
+    risk:nRisk.value,hours:0,hourly:20,link:nLink.value.trim(),notes:nNotes.value.trim(),parts:[],photos:[],
+    bar:{length:'',pitch:'',gauge:'',mount:'',driveLinks:''},
+    checks:Object.fromEntries(checklistTemplate.map(x=>[x,{done:false,result:'Ungeprüft'}]))};
+  state.saws.unshift(s);selectedId=s.id;saveState();clearNewForm();openSaw(s.id)
+}
+function clearNewForm(){
+  ['nBrand','nModel','nLink','nNotes'].forEach(id=>document.getElementById(id).value='');
+  nBuy.value=0;nExpectedParts.value=25;nExpected.value=0;nStatus.value='Beobachtung';nRisk.value='medium';nDate.value=''
+}
+
+function renderDetail(){
+  const el=document.getElementById('detailContent'),s=currentSaw();
+  if(!s){el.className='empty';el.innerHTML='Noch keine Säge ausgewählt.';return}
+  el.className='';const t=sawTotals(s),p=s.status==='Verkauft'?t.actualProfit:t.expectedProfit,amp=traffic(s);
+  el.innerHTML=`
+  <div class="detail-head">
+    <div><div class="detail-title">${esc(s.brand)} ${esc(s.model)}</div><div class="pillbar">
+      <span class="badge">${esc(s.status)}</span><span class="badge"><i class="light ${amp.c}"></i>${amp.txt}</span><span class="badge">Risiko ${riskLabel(s.risk)}</span></div></div>
+    <div class="actions"><button onclick="duplicateSaw()">Duplizieren</button><button class="danger" onclick="deleteSaw()">Löschen</button></div>
+  </div>
+
+  <div class="calc-grid" style="margin-top:14px">
+    <div class="calc"><div class="k">Einkauf</div><div class="v">${euro(s.buy)}</div></div>
+    <div class="calc"><div class="k">Teile gesamt</div><div class="v">${euro(t.parts)}</div></div>
+    <div class="calc"><div class="k">Investiert</div><div class="v">${euro(t.invested)}</div></div>
+    <div class="calc"><div class="k">${s.status==='Verkauft'?'Gewinn':'Erw. Gewinn'}</div><div class="v ${p>=0?'good':'bad'}">${euro(p)}</div></div>
+    <div class="calc"><div class="k">ROI</div><div class="v">${t.roi.toFixed(0)} %</div></div>
+    <div class="calc"><div class="k">Arbeitszeit</div><div class="v">${num(s.hours).toFixed(1)} h</div></div>
+  </div>
+
+  <div class="two">
+    <div class="box"><h3>Grunddaten</h3><div class="form-grid">
+      <div><label>Marke</label><input value="${escAttr(s.brand)}" onchange="setField('brand',this.value)"></div>
+      <div><label>Modell</label><input value="${escAttr(s.model)}" onchange="setField('model',this.value)"></div>
+      <div><label>Status</label><select onchange="setField('status',this.value)">${['Beobachtung','Gekauft','Diagnose','Reparatur','Fertig','Inseriert','Verkauft'].map(x=>`<option ${s.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div><label>Risiko</label><select onchange="setField('risk',this.value)"><option value="low" ${s.risk==='low'?'selected':''}>niedrig</option><option value="medium" ${s.risk==='medium'?'selected':''}>mittel</option><option value="high" ${s.risk==='high'?'selected':''}>hoch</option></select></div>
+      <div><label>Einkauf (€)</label><input type="number" step=".01" value="${num(s.buy)}" onchange="setNumField('buy',this.value)"></div>
+      <div><label>Erw. Teile (€)</label><input type="number" step=".01" value="${num(s.expectedParts)}" onchange="setNumField('expectedParts',this.value)"></div>
+      <div><label>Erw. Verkauf (€)</label><input type="number" step=".01" value="${num(s.expected)}" onchange="setNumField('expected',this.value)"></div>
+      <div><label>Tats. Verkauf (€)</label><input type="number" step=".01" value="${num(s.sale)}" onchange="setNumField('sale',this.value)"></div>
+      <div><label>Gebühren/Sonstiges (€)</label><input type="number" step=".01" value="${num(s.fees)}" onchange="setNumField('fees',this.value)"></div>
+      <div><label>Arbeitszeit (h)</label><input type="number" step=".25" value="${num(s.hours)}" onchange="setNumField('hours',this.value)"></div>
+      <div><label>Stundenwert Wunsch (€)</label><input type="number" step="1" value="${num(s.hourly||20)}" onchange="setNumField('hourly',this.value)"></div>
+      <div><label>Kaufdatum</label><input type="date" value="${escAttr(s.date||'')}" onchange="setField('date',this.value)"></div>
+      <div class="span4"><label>Inserat / Quelle</label><input value="${escAttr(s.link||'')}" onchange="setField('link',this.value)"></div>
+      <div class="span4"><label>Notizen</label><textarea onchange="setField('notes',this.value)">${esc(s.notes||'')}</textarea></div>
+    </div></div>
+
+    <div class="box"><h3>Schwert & Kette</h3><div class="form-grid">
+      <div><label>Schwertlänge</label><input value="${escAttr(s.bar.length)}" placeholder="33 cm / 13&quot;" onchange="setBar('length',this.value)"></div>
+      <div><label>Teilung</label><input value="${escAttr(s.bar.pitch)}" placeholder=".325&quot;" onchange="setBar('pitch',this.value)"></div>
+      <div><label>Nutbreite</label><input value="${escAttr(s.bar.gauge)}" placeholder="1,5 mm" onchange="setBar('gauge',this.value)"></div>
+      <div><label>Treibglieder</label><input value="${escAttr(s.bar.driveLinks)}" placeholder="56" onchange="setBar('driveLinks',this.value)"></div>
+      <div class="span2"><label>Schwertaufnahme</label><input value="${escAttr(s.bar.mount)}" placeholder="z. B. K095" onchange="setBar('mount',this.value)"></div>
+      <div class="span2"><label>Kettengarnitur-Notiz</label><input value="${escAttr(s.bar.note||'')}" placeholder="alt brauchbar / neue Oregon…" onchange="setBar('note',this.value)"></div>
+    </div>
+    <div class="summary-box" style="margin-top:12px">
+      <strong>Arbeitszeit-Wert:</strong> ${euro(num(s.hours)*num(s.hourly||20))}<br>
+      <span class="muted">Gewinn nach deinem gewünschten Stundenwert: </span>
+      <strong class="${p-num(s.hours)*num(s.hourly||20)>=0?'good':'bad'}">${euro(p-num(s.hours)*num(s.hourly||20))}</strong>
+    </div>
+    ${s.link?`<div style="margin-top:10px"><button onclick="window.open('${escUrl(s.link)}','_blank')">Inserat öffnen</button></div>`:''}
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box"><h3>Fotos</h3>
+      <label class="btn" style="display:inline-flex;width:auto">+ Fotos auswählen<input type="file" accept="image/*" multiple hidden onchange="addPhotos(event)"></label>
+      <div class="hint">Bilder werden automatisch verkleinert, damit der Browser-Speicher nicht zu schnell voll wird.</div>
+      <div class="gallery" id="gallery" style="margin-top:10px">${photosHtml(s)}</div>
+    </div>
+
+    <div class="box"><h3>Teile & Einkauf</h3>
+      <div class="hint" style="margin-bottom:7px">Optional direkt aus dem Teilelager wählen. Bei Status „Verbaut“ wird der Lagerbestand automatisch abgezogen.</div>
+      <div style="display:grid;grid-template-columns:1.1fr 1.25fr .45fr .55fr .75fr auto;gap:7px;margin-bottom:9px">
+        <select id="pInventory" onchange="selectSawInventory(this.value)"><option value="">– kein Lagerteil –</option>${inventoryOptions()}</select>
+        <input id="pName" placeholder="Teil">
+        <input id="pQty" type="number" min="1" value="1" placeholder="Stk">
+        <input id="pCost" type="number" step=".01" placeholder="€/Stk">
+        <select id="pStatus"><option>Benötigt</option><option>Bestellt</option><option>Verbaut</option></select>
+        <button onclick="addPart()">+</button>
+      </div>
+      ${partsTable(s)}
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box"><h3>Diagnose-Checkliste</h3><div class="checklist">${checklistTemplate.map(n=>checkRow(s,n)).join('')}</div></div>
+    <div class="box"><h3>Flip-Entscheidung</h3>
+      <div class="calc-grid" style="grid-template-columns:1fr 1fr">
+        <div class="calc"><div class="k">Ampel</div><div class="v ${amp.c}">${amp.txt}</div></div>
+        <div class="calc"><div class="k">Erw. Gewinn</div><div class="v ${t.expectedProfit>=0?'good':'bad'}">${euro(t.expectedProfit)}</div></div>
+        <div class="calc"><div class="k">Max. Einkauf für 50 € Ziel</div><div class="v">${euro(num(s.expected)-Math.max(t.parts,num(s.expectedParts))-t.fees-50)}</div></div>
+        <div class="calc"><div class="k">Max. Einkauf für 80 € Ziel</div><div class="v">${euro(num(s.expected)-Math.max(t.parts,num(s.expectedParts))-t.fees-80)}</div></div>
+      </div>
+      <div class="hint">Grün verlangt ausreichend Gewinn + ROI. Bei hohem technischem Risiko wird die Ampel bewusst strenger.</div>
+    </div>
+  </div>`;
+}
+
+function partsTable(s){
+  if(!(s.parts||[]).length)return '<div class="muted">Noch keine Teile erfasst.</div>';
+  return `<div class="table-scroll"><table><thead><tr><th>Teil</th><th>Stk</th><th>€/Stk</th><th>Quelle</th><th>Status</th><th></th></tr></thead><tbody>
+  ${s.parts.map(p=>{const inv=inventoryItem(p.inventoryId);return `<tr><td>${esc(p.name)}</td><td>${num(p.qty||1)}</td><td>${euro(p.cost)}</td><td>${inv?`Lager · ${esc(inv.kind)}`:'extern'}</td><td>
+  <select class="tiny-input" onchange="setPartStatus('${p.id}',this.value)"><option ${p.status==='Benötigt'?'selected':''}>Benötigt</option><option ${p.status==='Bestellt'?'selected':''}>Bestellt</option><option ${p.status==='Verbaut'?'selected':''}>Verbaut</option></select></td>
+  <td><button class="small danger" onclick="removePart('${p.id}')">×</button></td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+function checkRow(s,name){const c=s.checks?.[name]||{done:false,result:'Ungeprüft'};return `<div class="check">
+  <input type="checkbox" ${c.done?'checked':''} onchange="setCheck('${escJs(name)}','done',this.checked)">
+  <div>${esc(name)}</div><select onchange="setCheck('${escJs(name)}','result',this.value)">
+  ${['Ungeprüft','OK','Beobachten','Defekt','Ersetzt'].map(v=>`<option ${c.result===v?'selected':''}>${v}</option>`).join('')}</select></div>`}
+function photosHtml(s){
+  if(!(s.photos||[]).length)return '<div class="muted" style="grid-column:1/-1">Noch keine Fotos.</div>';
+  return s.photos.map(p=>`<div class="photo"><img src="${p.data}" alt=""><button class="danger small" onclick="removePhoto('${p.id}')">×</button></div>`).join('')
+}
+async function addPhotos(e){
+  const s=currentSaw();if(!s)return;
+  const files=[...e.target.files].slice(0,6);
+  for(const f of files){
+    const data=await compressImage(f,900,.72);
+    s.photos=s.photos||[];s.photos.push({id:uid(),data});
+  }
+  try{saveState()}catch(err){alert('Browser-Speicher ist voll. Bitte alte Fotos löschen oder Backup exportieren.')}
+}
+function compressImage(file,maxSize,quality){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(),r=new FileReader();
+    r.onload=()=>img.src=r.result;r.onerror=reject;
+    img.onload=()=>{
+      let w=img.width,h=img.height,scale=Math.min(1,maxSize/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      resolve(c.toDataURL('image/jpeg',quality))
+    };r.readAsDataURL(file)
+  })
+}
+function removePhoto(id){const s=currentSaw();s.photos=(s.photos||[]).filter(x=>x.id!==id);saveState()}
+
+function setField(k,v){const s=currentSaw();if(!s)return;s[k]=v;saveState()}
+function setNumField(k,v){const s=currentSaw();if(!s)return;s[k]=num(v);saveState()}
+function setBar(k,v){const s=currentSaw();s.bar=s.bar||{};s.bar[k]=v;saveState()}
+function inventoryItem(id){return (state.inventory||[]).find(i=>i.id===id)}
+function inventoryOptions(){return (state.inventory||[]).filter(i=>num(i.stock)>0).sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<option value="${i.id}">${esc(i.name)} · ${i.stock} Stk · ${esc(i.kind)}</option>`).join('')}
+function selectSawInventory(id){const i=inventoryItem(id);if(!i)return;pName.value=i.name;pCost.value=num(i.cost)}
+function recordMovement(item,delta,reason,reference=''){
+  if(!item||!delta)return;item.stock=Math.max(0,num(item.stock)+delta);state.movements=state.movements||[];
+  state.movements.unshift({id:uid(),date:new Date().toISOString(),itemId:item.id,delta,reason,reference});
+}
+function addPart(){
+  const s=currentSaw(),name=pName.value.trim();if(!s||!name)return;
+  const inventoryId=pInventory?.value||'',qty=Math.max(1,num(pQty.value)),status=pStatus.value;
+  const p={id:uid(),name,qty,cost:num(pCost.value),status,inventoryId,posted:false};
+  if(status==='Verbaut'&&inventoryId){const inv=inventoryItem(inventoryId);if(inv&&num(inv.stock)<qty){alert('Nicht genügend Lagerbestand.');return}if(inv){recordMovement(inv,-qty,'Verbaut in Flip-Säge',`${s.brand} ${s.model}`);p.posted=true}}
+  s.parts=s.parts||[];s.parts.push(p);saveState()
+}
+function removePart(id){
+  const s=currentSaw(),p=(s.parts||[]).find(x=>x.id===id);if(!p)return;
+  if(p.posted&&p.inventoryId&&confirm('Dieses Teil wurde aus dem Lager abgebucht. Wieder ins Lager zurückbuchen?')){const inv=inventoryItem(p.inventoryId);if(inv)recordMovement(inv,num(p.qty||1),'Rückbuchung Flip-Säge',`${s.brand} ${s.model}`)}
+  s.parts=(s.parts||[]).filter(x=>x.id!==id);saveState()
+}
+function setPartStatus(id,v){
+  const s=currentSaw(),p=(s.parts||[]).find(x=>x.id===id);if(!p)return;
+  if(v==='Verbaut'&&p.inventoryId&&!p.posted){const inv=inventoryItem(p.inventoryId);if(inv&&num(inv.stock)<num(p.qty||1)){alert('Nicht genügend Lagerbestand.');renderDetail();return}if(inv){recordMovement(inv,-num(p.qty||1),'Verbaut in Flip-Säge',`${s.brand} ${s.model}`);p.posted=true}}
+  if(v!=='Verbaut'&&p.inventoryId&&p.posted){const inv=inventoryItem(p.inventoryId);if(inv){recordMovement(inv,num(p.qty||1),'Rückbuchung Flip-Säge',`${s.brand} ${s.model}`);p.posted=false}}
+  p.status=v;saveState()
+}
+function setCheck(name,k,v){const s=currentSaw();s.checks=s.checks||{};s.checks[name]=s.checks[name]||{done:false,result:'Ungeprüft'};s.checks[name][k]=v;localStorage.setItem(KEY,JSON.stringify(state));renderStats();renderList()}
+function deleteSaw(){const s=currentSaw();if(!s||!confirm(`${s.brand} ${s.model} wirklich löschen?`))return;state.saws=state.saws.filter(x=>x.id!==s.id);selectedId=state.saws[0]?.id||null;saveState();showTab('overview')}
+function duplicateSaw(){const s=currentSaw();if(!s)return;const c=JSON.parse(JSON.stringify(s));c.id=uid();c.model=(c.model||'')+' Kopie';c.status='Beobachtung';c.sale=0;c.photos=[];state.saws.unshift(c);selectedId=c.id;saveState();renderDetail()}
+
+function addWatch(){
+  const brand=prompt('Marke / Modell?');if(!brand)return;
+  const ask=num(prompt('Angebotspreis in €?','0'));
+  const link=prompt('Willhaben-Link (optional)?','')||'';
+  state.watch.unshift({id:uid(),title:brand,ask,offer:0,max:0,status:'Beobachten',link,notes:''});saveState();renderWatch()
+}
+function renderWatch(){
+  const el=document.getElementById('watchList');if(!state.watch.length){el.innerHTML='<div class="empty">Noch keine Angebote beobachtet.</div>';return}
+  el.innerHTML=state.watch.map(w=>{
+    const delta=num(w.ask)-num(w.max);
+    return `<div class="watch-card">
+      <div class="main"><h3>${esc(w.title)}</h3><div class="pillbar"><span class="badge">${esc(w.status)}</span>${w.max?`<span class="badge ${delta<=0?'good':'warn'}">${delta<=0?'im Limit':'zu teuer '+euro(delta)}</span>`:''}</div>
+      <input style="margin-top:8px" value="${escAttr(w.notes||'')}" placeholder="Notiz…" onchange="setWatch('${w.id}','notes',this.value)"></div>
+      <div><div class="muted">Preis</div><input class="tiny-input" type="number" step=".01" value="${num(w.ask)}" onchange="setWatchNum('${w.id}','ask',this.value)"></div>
+      <div><div class="muted">Gebot</div><input class="tiny-input" type="number" step=".01" value="${num(w.offer)}" onchange="setWatchNum('${w.id}','offer',this.value)"></div>
+      <div><div class="muted">Max.</div><input class="tiny-input" type="number" step=".01" value="${num(w.max)}" onchange="setWatchNum('${w.id}','max',this.value)"></div>
+      <div class="actions"><select class="tiny-input" onchange="setWatch('${w.id}','status',this.value)"><option ${w.status==='Beobachten'?'selected':''}>Beobachten</option><option ${w.status==='Gebot'?'selected':''}>Gebot</option><option ${w.status==='Gekauft'?'selected':''}>Gekauft</option><option ${w.status==='Erledigt'?'selected':''}>Erledigt</option></select>
+      ${w.link?`<button class="small" onclick="window.open('${escUrl(w.link)}','_blank')">Link</button>`:''}<button class="small danger" onclick="removeWatch('${w.id}')">×</button></div>
+    </div>`
+  }).join('')
+}
+function setWatch(id,k,v){const w=state.watch.find(x=>x.id===id);if(w)w[k]=v;saveState()}
+function setWatchNum(id,k,v){const w=state.watch.find(x=>x.id===id);if(w)w[k]=num(v);saveState()}
+function removeWatch(id){state.watch=state.watch.filter(x=>x.id!==id);saveState()}
+
+
+function toggleInventoryForm(v){inventoryFormOpen=v;renderInventory()}
+function renderInventory(){
+  const el=document.getElementById('inventoryContent');if(!el)return;
+  const q=(document.getElementById('invSearch')?.value||'').toLowerCase(),kind=(document.getElementById('invKindFilter')?.value||'Alle');
+  const list=(state.inventory||[]).filter(i=>(kind==='Alle'||i.kind===kind)&&`${i.name} ${i.category||''} ${i.partNo||''} ${i.compat||''} ${i.location||''}`.toLowerCase().includes(q));
+  const newVal=(state.inventory||[]).filter(i=>i.kind==='Neu').reduce((a,i)=>a+num(i.stock)*num(i.cost),0);
+  const usedVal=(state.inventory||[]).filter(i=>i.kind==='Gebraucht').reduce((a,i)=>a+num(i.stock)*num(i.cost),0);
+  const reorder=(state.inventory||[]).filter(i=>i.kind==='Neu'&&num(i.stock)<=num(i.minStock)).length;
+  el.innerHTML=`<div class="calc-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+    <div class="calc"><div class="k">Neuteile-Wert</div><div class="v">${euro(newVal)}</div></div>
+    <div class="calc"><div class="k">Gebraucht-Wert</div><div class="v">${euro(usedVal)}</div></div>
+    <div class="calc"><div class="k">Artikel</div><div class="v">${state.inventory.length}</div></div>
+    <div class="calc"><div class="k">Nachbestellen</div><div class="v ${reorder?'warn':'good'}">${reorder}</div></div>
+  </div>
+  ${inventoryFormOpen?inventoryFormHtml():''}
+  <div class="toolbar" style="justify-content:space-between;margin-bottom:10px"><div class="actions"><select id="invKindFilter" style="width:auto" onchange="renderInventory()"><option>Alle</option><option ${kind==='Neu'?'selected':''}>Neu</option><option ${kind==='Gebraucht'?'selected':''}>Gebraucht</option></select><input id="invSearch" style="min-width:220px" value="${escAttr(q)}" placeholder="Teil / Nummer / Modell / Lagerort…" oninput="renderInventory()"></div>
+  <div class="actions"><label style="margin:0">Standard-Aufschlag %</label><input style="width:85px" type="number" value="${num(state.settings.partsMarkup)}" onchange="state.settings.partsMarkup=num(this.value);saveState()"></div></div>
+  <div class="list-stack">${list.length?list.map(inventoryCard).join(''):'<div class="empty">Noch keine passenden Lagerteile.</div>'}</div>
+  <div class="box" style="margin-top:12px"><h3>Letzte Lagerbewegungen</h3>${movementTable()}</div>`;
+}
+function inventoryFormHtml(){return `<div class="box" style="margin-bottom:12px"><div class="item-head"><h3 style="margin:0">Lagerteil anlegen</h3><button class="small" onclick="toggleInventoryForm(false)">Schließen</button></div>
+<div class="form-grid" style="margin-top:10px">
+<div><label>Zustand</label><select id="iKind"><option>Neu</option><option>Gebraucht</option></select></div>
+<div><label>Artikel</label><input id="iName" placeholder="z. B. NGK BPMR7A"></div>
+<div><label>Kategorie</label><input id="iCategory" placeholder="Zündkerze / Vergaser…"></div>
+<div><label>Teilenummer</label><input id="iPartNo" placeholder="optional"></div>
+<div class="span2"><label>Passend für</label><input id="iCompat" placeholder="Modelle / Teilung / Maße…"></div>
+<div><label>Lieferant / Herkunft</label><input id="iSupplier" placeholder="Sägenspezi / Kunde / Spendersäge"></div>
+<div><label>Lagerort</label><input id="iLocation" placeholder="Box 1 / Fach B"></div>
+<div><label>Bestand</label><input id="iStock" type="number" min="0" value="1"></div>
+<div><label>Mindestbestand (Neu)</label><input id="iMin" type="number" min="0" value="0"></div>
+<div><label>EK / Wert pro Stk. (€)</label><input id="iCost" type="number" step=".01" value="0" oninput="suggestSellPrice()"></div>
+<div><label>VK pro Stk. (€)</label><input id="iSell" type="number" step=".01" value="0"></div>
+<div><label>Zustand gebraucht</label><select id="iCondition"><option>Sehr gut</option><option selected>Gut</option><option>Brauchbar</option><option>Reparaturbedürftig</option><option>Teileträger</option></select></div>
+<div class="span4"><label>Notiz</label><input id="iNotes" placeholder="z. B. aus Kundenauftrag, geprüft, Dichtung erneuern…"></div></div>
+<div class="actions" style="margin-top:10px"><button class="primary" onclick="addInventoryItem()">Speichern</button></div></div>`}
+function suggestSellPrice(){if(typeof iCost==='undefined'||typeof iSell==='undefined')return;iSell.value=(num(iCost.value)*(1+num(state.settings.partsMarkup)/100)).toFixed(2)}
+function addInventoryItem(){
+  const name=iName.value.trim();if(!name){alert('Bitte Artikel eingeben.');return}
+  const item={id:uid(),kind:iKind.value,name,category:iCategory.value.trim(),partNo:iPartNo.value.trim(),compat:iCompat.value.trim(),supplier:iSupplier.value.trim(),location:iLocation.value.trim(),stock:Math.max(0,num(iStock.value)),minStock:Math.max(0,num(iMin.value)),cost:num(iCost.value),sellPrice:num(iSell.value),condition:iCondition.value,notes:iNotes.value.trim()};
+  state.inventory.unshift(item);if(item.stock)state.movements.unshift({id:uid(),date:new Date().toISOString(),itemId:item.id,delta:item.stock,reason:'Anfangsbestand',reference:''});inventoryFormOpen=false;saveState();showTab('inventory')
+}
+function inventoryCard(i){const low=i.kind==='Neu'&&num(i.stock)<=num(i.minStock);return `<div class="item-card ${low?'reorder':''}"><div class="item-head"><div><div class="item-title">${esc(i.name)}</div><div class="item-meta"><span class="badge">${esc(i.kind)}</span>${i.category?`<span class="badge">${esc(i.category)}</span>`:''}${low?'<span class="badge warn">NACHBESTELLEN</span>':''}${i.kind==='Gebraucht'?`<span class="badge">${esc(i.condition||'Gut')}</span>`:''}</div></div><div class="actions"><button class="small" onclick="editInventory('${i.id}')">Bearbeiten</button><button class="small danger" onclick="deleteInventory('${i.id}')">×</button></div></div>
+<div class="stock-grid"><div class="stock-cell"><div class="mini">Bestand</div><strong>${num(i.stock)} Stk</strong></div><div class="stock-cell"><div class="mini">Mindestbestand</div><strong>${i.kind==='Neu'?num(i.minStock):'–'}</strong></div><div class="stock-cell"><div class="mini">EK/Wert</div><strong>${euro(i.cost)}</strong></div><div class="stock-cell"><div class="mini">VK</div><strong>${euro(i.sellPrice)}</strong></div></div>
+<div class="mini" style="margin-top:8px">${i.partNo?`Nr. ${esc(i.partNo)} · `:''}${i.compat?`passt: ${esc(i.compat)} · `:''}${i.location?`Lager: ${esc(i.location)} · `:''}${i.supplier?`Quelle: ${esc(i.supplier)}`:''}</div>
+${i.notes?`<div class="hint">${esc(i.notes)}</div>`:''}<div class="quick-row"><button class="small" onclick="quickStock('${i.id}',1)">+1</button><button class="small" onclick="quickStock('${i.id}',5)">+5</button><button class="small" onclick="quickStock('${i.id}',-1)">−1</button><button class="small" onclick="quickStockPrompt('${i.id}')">± Menge</button></div></div>`}
+function quickStock(id,d){const i=inventoryItem(id);if(!i)return;if(d<0&&num(i.stock)<Math.abs(d)){alert('Nicht genügend Bestand.');return}recordMovement(i,d,d>0?'Lagerzugang':'Manueller Verbrauch','');saveState();showTab('inventory')}
+function quickStockPrompt(id){const i=inventoryItem(id);if(!i)return;const d=num(prompt('Bestandsänderung eingeben, z. B. 3 oder -2','0'));if(!d)return;if(d<0&&num(i.stock)<Math.abs(d)){alert('Nicht genügend Bestand.');return}const reason=prompt('Grund?','Korrektur')||'Korrektur';recordMovement(i,d,reason,'');saveState();showTab('inventory')}
+function editInventory(id){const i=inventoryItem(id);if(!i)return;const name=prompt('Artikelname',i.name);if(name===null)return;i.name=name.trim()||i.name;const stock=prompt('Aktueller Bestand',i.stock);if(stock!==null)i.stock=Math.max(0,num(stock));const min=prompt('Mindestbestand',i.minStock);if(min!==null)i.minStock=Math.max(0,num(min));const cost=prompt('EK/Wert pro Stück',i.cost);if(cost!==null)i.cost=num(cost);const sell=prompt('VK pro Stück',i.sellPrice);if(sell!==null)i.sellPrice=num(sell);const loc=prompt('Lagerort',i.location||'');if(loc!==null)i.location=loc;saveState();showTab('inventory')}
+function deleteInventory(id){const i=inventoryItem(id);if(!i||!confirm(`${i.name} wirklich aus dem Lager löschen?`))return;state.inventory=state.inventory.filter(x=>x.id!==id);saveState();showTab('inventory')}
+function movementTable(){const ms=(state.movements||[]).slice(0,20);if(!ms.length)return '<div class="muted">Noch keine Bewegungen.</div>';return `<div class="table-scroll"><table><thead><tr><th>Datum</th><th>Teil</th><th>Menge</th><th>Grund</th><th>Bezug</th></tr></thead><tbody>${ms.map(m=>{const i=inventoryItem(m.itemId);return `<tr><td>${new Date(m.date).toLocaleDateString('de-AT')}</td><td>${esc(i?.name||'gelöschtes Teil')}</td><td class="${m.delta>=0?'good':'warn'}">${m.delta>=0?'+':''}${m.delta}</td><td>${esc(m.reason||'')}</td><td>${esc(m.reference||'')}</td></tr>`}).join('')}</tbody></table></div>`}
+
+function addCustomerPrompt(){const name=prompt('Name des Kunden?');if(!name)return;const phone=prompt('Telefon (optional)?','')||'';state.customers.unshift({id:uid(),name:name.trim(),phone,email:'',notes:''});saveState();showTab('customers')}
+function editCustomer(id){const c=(state.customers||[]).find(x=>x.id===id);if(!c)return;const name=prompt('Name',c.name);if(name!==null&&name.trim())c.name=name.trim();const phone=prompt('Telefon',c.phone||'');if(phone!==null)c.phone=phone.trim();const email=prompt('E-Mail',c.email||'');if(email!==null)c.email=email.trim();const notes=prompt('Notizen',c.notes||'');if(notes!==null)c.notes=notes.trim();saveState();showTab('customers')}
+function newJob(){
+  if(!state.customers.length){alert('Bitte zuerst einen Kunden anlegen.');addCustomerPrompt();if(!state.customers.length)return}
+  const cid=state.customers[0].id,j={id:uid(),customerId:cid,date:new Date().toISOString().slice(0,10),status:'Offen',deviceType:'Motorsäge',brand:'',model:'',diagnosis:'',notes:'',oldParts:'Retour an Kunde',services:[],parts:[],paid:false};state.jobs.unshift(j);selectedJobId=j.id;saveState();showTab('customers')
+}
+function currentJob(){return (state.jobs||[]).find(j=>j.id===selectedJobId)}
+function customerName(id){return (state.customers||[]).find(c=>c.id===id)?.name||'Unbekannt'}
+function jobTotals(j){const services=(j.services||[]).reduce((a,x)=>a+num(x.qty||1)*num(x.price),0),parts=(j.parts||[]).reduce((a,x)=>a+num(x.qty||1)*num(x.price),0),cost=(j.parts||[]).reduce((a,x)=>a+num(x.qty||1)*num(x.cost),0);return {services,parts,total:services+parts,cost,margin:services+parts-cost}}
+function renderCustomers(){
+  const el=document.getElementById('customersContent');if(!el)return;const j=currentJob();
+  const customerList=state.customers.length?state.customers.map(c=>`<div class="item-card"><div class="item-head"><div><div class="item-title">${esc(c.name)}</div><div class="mini">${esc(c.phone||'')}${c.email?` · ${esc(c.email)}`:''}</div></div><div class="actions"><button class="small" onclick="editCustomer('${c.id}')">Bearbeiten</button><button class="small" onclick="createJobFor('${c.id}')">+ Auftrag</button></div></div>${c.notes?`<div class="hint">${esc(c.notes)}</div>`:''}</div>`).join(''):'<div class="empty">Noch keine Kunden.</div>';
+  const jobs=state.jobs.length?state.jobs.map(x=>{const t=jobTotals(x);return `<div class="item-card job-card ${x.id===selectedJobId?'selected-card':''}" onclick="selectedJobId='${x.id}';renderCustomers()"><div class="item-head"><div><div class="item-title">${esc(customerName(x.customerId))} · ${esc(x.brand||x.deviceType)} ${esc(x.model||'')}</div><div class="item-meta"><span class="badge">${esc(x.status)}</span>${x.paid?'<span class="badge good">bezahlt</span>':''}<span class="badge">${euro(t.total)}</span></div></div><div class="mini">${esc(x.date||'')}</div></div></div>`}).join(''):'<div class="empty">Noch keine Aufträge.</div>';
+  el.innerHTML=`<div class="customer-grid"><div><div class="box"><h3>Kunden</h3><div class="list-stack">${customerList}</div></div><div class="box" style="margin-top:12px"><h3>Aufträge</h3><div class="list-stack">${jobs}</div></div></div><div>${j?jobEditor(j):'<div class="empty">Auftrag auswählen oder neu anlegen.</div>'}</div></div>`;
+}
+function createJobFor(cid){const j={id:uid(),customerId:cid,date:new Date().toISOString().slice(0,10),status:'Offen',deviceType:'Motorsäge',brand:'',model:'',diagnosis:'',notes:'',oldParts:'Retour an Kunde',services:[],parts:[],paid:false};state.jobs.unshift(j);selectedJobId=j.id;saveState();showTab('customers')}
+function jobEditor(j){const t=jobTotals(j);return `<div class="box"><div class="item-head"><h3 style="margin:0">Auftrag bearbeiten</h3><button class="small danger" onclick="deleteJob('${j.id}')">Löschen</button></div>
+<div class="calc-grid" style="grid-template-columns:repeat(4,1fr);margin:10px 0"><div class="calc"><div class="k">Leistung</div><div class="v">${euro(t.services)}</div></div><div class="calc"><div class="k">Teile VK</div><div class="v">${euro(t.parts)}</div></div><div class="calc"><div class="k">Gesamt</div><div class="v">${euro(t.total)}</div></div><div class="calc"><div class="k">Cash-Marge</div><div class="v good">${euro(t.margin)}</div></div></div>
+<div class="form-grid"><div><label>Kunde</label><select onchange="setJobField('customerId',this.value)">${state.customers.map(c=>`<option value="${c.id}" ${c.id===j.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label>Datum</label><input type="date" value="${escAttr(j.date||'')}" onchange="setJobField('date',this.value)"></div><div><label>Status</label><select onchange="setJobField('status',this.value)">${['Offen','Wartet auf Teile','In Arbeit','Fertig','Abgeholt'].map(x=>`<option ${j.status===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Bezahlt</label><select onchange="setJobBool('paid',this.value==='ja')"><option value="nein" ${!j.paid?'selected':''}>nein</option><option value="ja" ${j.paid?'selected':''}>ja</option></select></div>
+<div><label>Gerät</label><select onchange="setJobField('deviceType',this.value)">${['Motorsäge','Motorsense','Rasenmäher','Sonstiges'].map(x=>`<option ${j.deviceType===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Marke</label><input value="${escAttr(j.brand||'')}" onchange="setJobField('brand',this.value)"></div><div><label>Modell</label><input value="${escAttr(j.model||'')}" onchange="setJobField('model',this.value)"></div><div><label>Altteile</label><select onchange="setJobField('oldParts',this.value)">${['Retour an Kunde','Kunde verzichtet','Entsorgen'].map(x=>`<option ${j.oldParts===x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="span4"><label>Diagnose / Auftrag</label><textarea onchange="setJobField('diagnosis',this.value)">${esc(j.diagnosis||'')}</textarea></div><div class="span4"><label>Notizen</label><textarea onchange="setJobField('notes',this.value)">${esc(j.notes||'')}</textarea></div></div>
+<div class="box" style="margin-top:12px"><h3>Arbeitsleistungen</h3><div class="preset-grid">${servicePresets.map(([n,p])=>`<button class="small" onclick="addServicePreset('${escJs(n)}',${p})">+ ${esc(n)} ${euro(p)}</button>`).join('')}</div><div class="line-row"><input class="wide" id="jsName" placeholder="Eigene Leistung"><input id="jsQty" type="number" min="1" value="1"><input id="jsPrice" type="number" step=".01" placeholder="Preis"><span></span><button onclick="addJobService()">+</button></div>${jobServicesTable(j)}</div>
+<div class="box" style="margin-top:12px"><h3>Teile aus Lager</h3><div class="line-row"><select class="wide" id="jpInv" onchange="fillJobPart(this.value)"><option value="">Lagerteil wählen…</option>${inventoryOptions()}</select><input id="jpQty" type="number" min="1" value="1"><input id="jpPrice" type="number" step=".01" placeholder="VK"><select id="jpStatus"><option>Geplant</option><option>Verbaut</option></select><button onclick="addJobPart()">+</button></div><div class="hint">Standard-VK kommt aus dem Lager. Ist dort keiner hinterlegt, wird EK + ${num(state.settings.partsMarkup)} % vorgeschlagen.</div>${jobPartsTable(j)}</div>
+${j.oldParts==='Kunde verzichtet'?'<div class="notice" style="margin-top:12px">Altteile: Kunde verzichtet. <button class="small" onclick="addUsedPartFromJob()">+ brauchbares Altteil ins Lager</button></div>':''}</div>`}
+function setJobField(k,v){const j=currentJob();if(!j)return;j[k]=v;saveState();showTab('customers')}
+function setJobBool(k,v){const j=currentJob();if(!j)return;j[k]=!!v;saveState();showTab('customers')}
+function addServicePreset(name,price){const j=currentJob();if(!j)return;j.services.push({id:uid(),name,qty:1,price});saveState();showTab('customers')}
+function addJobService(){const j=currentJob(),name=jsName.value.trim();if(!j||!name)return;j.services.push({id:uid(),name,qty:Math.max(1,num(jsQty.value)),price:num(jsPrice.value)});saveState();showTab('customers')}
+function jobServicesTable(j){if(!j.services.length)return '<div class="muted" style="margin-top:8px">Noch keine Leistung.</div>';return `<div class="table-scroll" style="margin-top:8px"><table><thead><tr><th>Leistung</th><th>Stk</th><th>Preis</th><th>Summe</th><th></th></tr></thead><tbody>${j.services.map(x=>`<tr><td>${esc(x.name)}</td><td>${num(x.qty||1)}</td><td>${euro(x.price)}</td><td>${euro(num(x.qty||1)*num(x.price))}</td><td><button class="small danger" onclick="removeJobService('${x.id}')">×</button></td></tr>`).join('')}</tbody></table></div>`}
+function removeJobService(id){const j=currentJob();if(!j)return;j.services=j.services.filter(x=>x.id!==id);saveState();showTab('customers')}
+function fillJobPart(id){const i=inventoryItem(id);if(!i)return;jpPrice.value=(num(i.sellPrice)||num(i.cost)*(1+num(state.settings.partsMarkup)/100)).toFixed(2)}
+function addJobPart(){const j=currentJob(),inv=inventoryItem(jpInv.value);if(!j||!inv){alert('Bitte Lagerteil wählen.');return}const qty=Math.max(1,num(jpQty.value)),status=jpStatus.value;if(status==='Verbaut'&&num(inv.stock)<qty){alert('Nicht genügend Lagerbestand.');return}const p={id:uid(),inventoryId:inv.id,name:inv.name,qty,cost:num(inv.cost),price:num(jpPrice.value)||(num(inv.sellPrice)||num(inv.cost)*(1+num(state.settings.partsMarkup)/100)),status,posted:false};if(status==='Verbaut'){recordMovement(inv,-qty,'Kundenauftrag',`${customerName(j.customerId)} · ${j.brand} ${j.model}`);p.posted=true}j.parts.push(p);saveState();showTab('customers')}
+function jobPartsTable(j){if(!j.parts.length)return '<div class="muted" style="margin-top:8px">Noch keine Teile.</div>';return `<div class="table-scroll" style="margin-top:8px"><table><thead><tr><th>Teil</th><th>Stk</th><th>EK</th><th>VK</th><th>Status</th><th></th></tr></thead><tbody>${j.parts.map(p=>`<tr><td>${esc(p.name)}</td><td>${num(p.qty)}</td><td>${euro(p.cost)}</td><td>${euro(p.price)}</td><td><select class="tiny-input" onchange="setJobPartStatus('${p.id}',this.value)"><option ${p.status==='Geplant'?'selected':''}>Geplant</option><option ${p.status==='Verbaut'?'selected':''}>Verbaut</option></select></td><td><button class="small danger" onclick="removeJobPart('${p.id}')">×</button></td></tr>`).join('')}</tbody></table></div>`}
+function setJobPartStatus(id,v){const j=currentJob(),p=j?.parts.find(x=>x.id===id);if(!p)return;const inv=inventoryItem(p.inventoryId);if(v==='Verbaut'&&!p.posted){if(inv&&num(inv.stock)<num(p.qty)){alert('Nicht genügend Lagerbestand.');renderCustomers();return}if(inv)recordMovement(inv,-num(p.qty),'Kundenauftrag',`${customerName(j.customerId)} · ${j.brand} ${j.model}`);p.posted=true}if(v!=='Verbaut'&&p.posted){if(inv)recordMovement(inv,num(p.qty),'Rückbuchung Kundenauftrag',`${customerName(j.customerId)} · ${j.brand} ${j.model}`);p.posted=false}p.status=v;saveState();showTab('customers')}
+function removeJobPart(id){const j=currentJob(),p=j?.parts.find(x=>x.id===id);if(!p)return;if(p.posted&&confirm('Teil wurde aus Lager abgebucht. Wieder zurückbuchen?')){const inv=inventoryItem(p.inventoryId);if(inv)recordMovement(inv,num(p.qty),'Rückbuchung Kundenauftrag',customerName(j.customerId))}j.parts=j.parts.filter(x=>x.id!==id);saveState();showTab('customers')}
+function addUsedPartFromJob(){const j=currentJob();if(!j)return;const name=prompt('Welches Altteil soll ins Lager?');if(!name)return;const qty=Math.max(1,num(prompt('Menge?','1')));const cost=num(prompt('Geschätzter Einstandswert pro Stück (€)?','0'));const sell=num(prompt('Geplanter Verkaufspreis pro Stück (€)?',cost?String((cost*1.5).toFixed(2)):'0'));const location=prompt('Lagerort?','Gebrauchtteile')||'';const condition=prompt('Zustand: Sehr gut / Gut / Brauchbar / Reparaturbedürftig','Gut')||'Gut';const item={id:uid(),kind:'Gebraucht',name:name.trim(),category:'Altteil',partNo:'',compat:`${j.brand||''} ${j.model||''}`.trim(),supplier:`Kundenauftrag: ${customerName(j.customerId)}`,location,stock:qty,minStock:0,cost,sellPrice:sell,condition,notes:`Kunde verzichtet auf Altteil · Auftrag ${j.date||''}`};state.inventory.unshift(item);state.movements.unshift({id:uid(),date:new Date().toISOString(),itemId:item.id,delta:qty,reason:'Altteil aus Kundenauftrag',reference:`${customerName(j.customerId)} · ${j.brand} ${j.model}`});saveState();showTab('customers')}
+function deleteJob(id){const j=(state.jobs||[]).find(x=>x.id===id);if(!j||!confirm('Auftrag wirklich löschen? Bereits verbuchte Lagerteile werden NICHT automatisch zurückgebucht.'))return;state.jobs=state.jobs.filter(x=>x.id!==id);selectedJobId=state.jobs[0]?.id||null;saveState();showTab('customers')}
+
+function renderShopping(){
+  const filter=document.getElementById('shoppingFilter')?.value||'Offen',rows=[];
+  state.saws.forEach(s=>(s.parts||[]).forEach(p=>rows.push({s,p})));
+  let f=rows;if(filter==='Offen')f=rows.filter(x=>x.p.status!=='Verbaut');else if(filter!=='Alle')f=rows.filter(x=>x.p.status===filter);
+  const reorder=(state.inventory||[]).filter(i=>i.kind==='Neu'&&num(i.stock)<=num(i.minStock)).sort((a,b)=>a.name.localeCompare(b.name));
+  const el=document.getElementById('shoppingContent');
+  let html='';
+  html+=`<div class="box" style="margin-bottom:12px"><h3>Automatisch nachbestellen</h3>${reorder.length?`<div class="table-scroll"><table><thead><tr><th>Artikel</th><th>Bestand</th><th>Minimum</th><th>Vorschlag</th><th>Lieferant</th></tr></thead><tbody>${reorder.map(i=>`<tr><td>${esc(i.name)}</td><td class="bad"><strong>${num(i.stock)}</strong></td><td>${num(i.minStock)}</td><td>${Math.max(1,num(i.minStock)*2-num(i.stock))} Stk</td><td>${esc(i.supplier||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Aktuell nichts unter Mindestbestand.</div>'}</div>`;
+  if(!f.length){html+='<div class="box"><h3>Flip-Sägen</h3><div class="muted">Keine passenden offenen Teile.</div></div>';el.innerHTML=html;return}
+  const total=f.reduce((a,x)=>a+num(x.p.cost)*num(x.p.qty||1),0);
+  html+=`<div class="box"><h3>Offene Teile der Flip-Sägen</h3><div class="summary-box" style="margin-bottom:10px"><strong>${f.length} Positionen</strong> · ${euro(total)}</div>
+  <div class="table-scroll"><table><thead><tr><th>Säge</th><th>Teil</th><th>Stk</th><th>Kosten</th><th>Status</th></tr></thead><tbody>
+  ${f.map(x=>`<tr><td>${esc(x.s.brand)} ${esc(x.s.model)}</td><td>${esc(x.p.name)}</td><td>${num(x.p.qty||1)}</td><td>${euro(num(x.p.cost)*num(x.p.qty||1))}</td><td>${esc(x.p.status)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;el.innerHTML=html;
+}
+function renderAnalytics(){
+  const sold=state.saws.filter(s=>s.status==='Verkauft'),by={};
+  sold.forEach(s=>{const b=s.brand||'Unbekannt',p=num(sawTotals(s).actualProfit);by[b]=by[b]||{count:0,profit:0};by[b].count++;by[b].profit+=p});
+  const vals=Object.entries(by).sort((a,b)=>b[1].profit-a[1].profit),max=Math.max(1,...vals.map(x=>Math.abs(x[1].profit)));
+  brandStats.innerHTML=vals.length?vals.map(([b,v])=>`<div class="brand-row"><strong>${esc(b)}</strong><span>${v.count}×</span><strong class="${v.profit>=0?'good':'bad'}">${euro(v.profit)}</strong>
+    <div class="barcell"><div class="kpi-line"><div class="kpi-fill ${v.profit>=0?'good':'bad'}" style="width:${Math.min(100,Math.abs(v.profit)/max*100)}%"></div></div></div></div>`).join(''):'<div class="muted">Noch keine verkauften Sägen.</div>';
+  const hours=state.saws.reduce((a,s)=>a+num(s.hours),0),real=sold.reduce((a,s)=>a+num(sawTotals(s).actualProfit),0),avg=sold.length?real/sold.length:0,hour=hours?real/hours:0;
+  const finished=(state.jobs||[]).filter(j=>j.status==='Fertig'||j.status==='Abgeholt'),customerMargin=(state.jobs||[]).filter(j=>j.paid).reduce((a,j)=>a+jobTotals(j).margin,0),inventoryValue=(state.inventory||[]).reduce((a,i)=>a+num(i.stock)*num(i.cost),0);
+  workStats.innerHTML=`<div class="calc-grid" style="grid-template-columns:1fr 1fr">
+    <div class="calc"><div class="k">Sägen verkauft</div><div class="v">${sold.length}</div></div>
+    <div class="calc"><div class="k">Gewinn Ø / Säge</div><div class="v">${euro(avg)}</div></div>
+    <div class="calc"><div class="k">Arbeitszeit Flips</div><div class="v">${hours.toFixed(1)} h</div></div>
+    <div class="calc"><div class="k">Flip-Gewinn / Stunde</div><div class="v">${euro(hour)}</div></div>
+    <div class="calc"><div class="k">Kundenaufträge fertig</div><div class="v">${finished.length}</div></div>
+    <div class="calc"><div class="k">Kunden Cash-Marge</div><div class="v good">${euro(customerMargin)}</div></div>
+    <div class="calc"><div class="k">Lagerwert</div><div class="v">${euro(inventoryValue)}</div></div>
+    <div class="calc"><div class="k">Gesamt Cash+</div><div class="v good">${euro(real+customerMargin)}</div></div></div>`
+}
+
+function calcStandalone(){
+  const buy=num(cBuy.value),parts=num(cParts.value),other=num(cOther.value),hours=num(cHours.value),hourly=num(cHourly.value),sale=num(cSale.value),target=num(cTarget.value),risk=cRisk.value;
+  const invested=buy+parts+other,profit=sale-invested,roi=invested?profit/invested*100:0,afterWork=profit-hours*hourly,maxBuy=sale-parts-other-target;
+  const fake={buy,expectedParts:parts,expected:sale,fees:other,risk,status:'Diagnose',parts:[],hours};const amp=traffic(fake);
+  standaloneResults.innerHTML=`
+    <div class="calc"><div class="k">Investiert</div><div class="v">${euro(invested)}</div></div>
+    <div class="calc"><div class="k">Gewinn</div><div class="v ${profit>=0?'good':'bad'}">${euro(profit)}</div></div>
+    <div class="calc"><div class="k">ROI</div><div class="v">${roi.toFixed(0)} %</div></div>
+    <div class="calc"><div class="k">Nach Arbeitszeit</div><div class="v ${afterWork>=0?'good':'bad'}">${euro(afterWork)}</div></div>
+    <div class="calc"><div class="k">Max. Einkauf</div><div class="v">${euro(maxBuy)}</div></div>
+    <div class="calc"><div class="k">Ampel</div><div class="v ${amp.c}">${amp.txt}</div></div>`
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='motorsaegen-werkstatt-backup.json';a.click();URL.revokeObjectURL(url)
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=migrate(JSON.parse(r.result));if(!Array.isArray(d.saws))throw Error();state=d;selectedId=state.saws[0]?.id||null;saveState();showTab('overview')}catch(err){alert('Backup konnte nicht importiert werden.')}};
+  r.readAsText(f)
+}
+function renderAll(){renderStats();renderList();if(detail.classList.contains('active'))renderDetail();if(inventory.classList.contains('active'))renderInventory();if(customers.classList.contains('active'))renderCustomers();if(watch.classList.contains('active'))renderWatch();if(shopping.classList.contains('active'))renderShopping();if(statsPanel.classList.contains('active'))renderAnalytics()}
+renderAll();calcStandalone();
+</script>
+</body>
+</html>
